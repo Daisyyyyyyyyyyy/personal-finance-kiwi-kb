@@ -29,7 +29,11 @@ class InitPersonalFinanceKbTests(unittest.TestCase):
         ],
     )
     def test_collect_bilibili_source(self, _ask, _ask_yes_no) -> None:
-        source = setup.collect_bilibili_sources()[0]
+        source = setup.normalize_source(
+            setup.collect_bilibili_sources()[0],
+            0,
+            "local_whisper",
+        )
         self.assertEqual(source["type"], "bilibili")
         self.assertEqual(source["auto_fetch_transcript"], "never")
         self.assertIn("youtube.com/feeds/videos.xml", source["fallback_feed_url"])
@@ -44,6 +48,7 @@ class InitPersonalFinanceKbTests(unittest.TestCase):
             self.assertTrue((automation / "check_feeds.py").exists())
             self.assertTrue((automation / "install_media_tools.py").exists())
             self.assertTrue((automation / "install_whisper_model.py").exists())
+            self.assertTrue((automation / "doctor.py").exists())
             self.assertFalse((automation / "test_check_feeds.py").exists())
             self.assertTrue((vault / "automation" / "daily_intake.py").exists())
             self.assertTrue((vault / ".codex" / "rules" / "personal-finance-kb.rules").exists())

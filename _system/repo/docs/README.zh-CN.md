@@ -53,30 +53,33 @@ approved sources
 
 这样，AI 可以帮知识库提前生长，但不会把“AI 看过”伪装成“你学会了”。
 
-## 如何使用
+## 一句话开始
 
-### 1. Clone 或下载这个 repo
+先由用户本人从官网下载并登录：
+
+- [ChatGPT desktop with Codex](https://chatgpt.com/download/)
+- [Obsidian](https://obsidian.md/download)
+
+然后把这一句话发给 Codex：
+
+```text
+请安装并使用 Daisyyyyyyyyyyy/personal-finance-kiwi-kb，自动搭建并配置我的个人理财知识库。
+```
+
+Codex 负责 clone repo、读取 skill、在 repo 外创建真实 vault、收集配置、安装用户同意的本地依赖、创建 daily automation，并运行 doctor 验收。用户只需要确认 app 已安装、vault 位置、可信 source、transcript 方式和检查时间。
+
+`_system/repo/vault-template/` 是公开的只读安装模板，绝不能直接作为真实 vault 使用或写入私人配置。
+
+## 手动安装（备用）
 
 ```bash
 git clone https://github.com/Daisyyyyyyyyyyy/personal-finance-kiwi-kb.git
 cd personal-finance-kiwi-kb
+python3 _system/repo/scripts/bootstrap_personal_finance_kb.py \
+  --vault "$HOME/Documents/Personal Finance Knowledge Base"
 ```
 
-### 2. 打开 starter vault
-
-用 Obsidian 打开：
-
-```text
-_system/repo/vault-template/
-```
-
-### 3. 运行 guided setup
-
-```bash
-python3 _system/repo/scripts/init_personal_finance_kb.py --vault _system/repo/vault-template --force
-```
-
-setup 会询问：
+bootstrap 会询问：
 
 - 哪些 YouTube channels 是你信任的信息源？
 - 哪些 podcast RSS feeds 是你信任的信息源？
@@ -87,9 +90,9 @@ setup 会询问：
 
 如果你选择 `local_whisper`，setup 会提示安装 vault-local `yt-dlp`、ffmpeg、OpenCC，并下载默认推荐的 `ggml-small.bin`。完成后，podcast/video 的下载、音频转换和转录可以在本机运行，不需要 ASR API 调用费用；音频也不需要发送给第三方 API。这些依赖和模型保存在本地 vault，不应提交到 GitHub。
 
-从这个 repo 运行时，setup script 也会把可复用 automation scripts、media/model installers 和 templates 复制到目标 vault。
+bootstrap 会把可复用 automation scripts、media/model installers、doctor 和 templates 复制到 repo 外的目标 vault。只有 doctor 返回 `status: ready`，且 daily automation receipt 已确认，安装才算完成。
 
-### 4. 作为 agent skill 使用
+## 作为 agent skill 使用
 
 把 agent 指向：
 
@@ -97,15 +100,11 @@ setup 会询问：
 _system/repo/skill/SKILL.md
 ```
 
-然后说：
-
-```text
-Use the personal-finance-kiwi-kb skill to initialize my personal finance vault.
-```
+然后使用上面的一句话启动 prompt。
 
 ## 初始化时会收集哪些参数？
 
-guided setup 的目的不是替用户决定信息源，而是把用户已经信任的来源写入本地配置。它会收集：
+bootstrap 的目的不是替用户决定信息源，而是把用户已经信任的来源写入本地配置。它会收集：
 
 - YouTube channel display name 和 channel URL / RSS feed URL。
 - Podcast display name 和 RSS feed URL。
@@ -120,16 +119,11 @@ guided setup 的目的不是替用户决定信息源，而是把用户已经信�
   - `ggml-small.bin`: 默认推荐，速度和质量平衡。
   - `ggml-medium.bin`: 更慢，但质量更好。
 
-## 触发语
+## 唯一推荐触发语
 
-可以这样对 Codex / Claude 说：
-
-- "Create my personal finance kiwi knowledge base."
-- "Initialize this Obsidian finance vault."
-- "Add my trusted YouTube channels and podcast feeds."
-- "Set up transcript intake with local Whisper."
-- "Turn my finance sources into notes and topic pages."
-- "Run a health check on my finance KB."
+```text
+请安装并使用 Daisyyyyyyyyyyy/personal-finance-kiwi-kb，自动搭建并配置我的个人理财知识库。
+```
 
 ## 设计理念
 
@@ -166,11 +160,11 @@ kiwi/wiki 层可以走在你的阅读进度前面。AI 可以提前整理内容�
 也可以单独运行：
 
 ```bash
-python3 _system/repo/scripts/install_media_tools.py --vault _system/repo/vault-template
-python3 _system/repo/scripts/install_whisper_model.py --vault _system/repo/vault-template --model ggml-small.bin
+python3 _system/repo/scripts/install_media_tools.py --vault "/path/to/your/external/vault"
+python3 _system/repo/scripts/install_whisper_model.py --vault "/path/to/your/external/vault" --model ggml-small.bin
 ```
 
-如果是初始化你自己的 vault，把 `--vault` 替换成你的 vault 路径。
+`--vault` 必须指向公开 repo 之外的真实 vault。
 
 ## 维护节奏
 
@@ -223,7 +217,7 @@ python3 _system/automation/daily_intake.py
 Clone 或初始化 vault 后：
 
 1. 在 Codex 中 trust 该 project。
-2. 确认 `.codex/rules/personal-finance-kb.rules` 存在；guided setup 会自动复制它。
+2. 确认 `.codex/rules/personal-finance-kb.rules` 存在；bootstrap 会自动复制它。
 3. 完全退出并重新打开 Codex，让新 rule 生效。
 4. scheduled task 必须使用上面其中一条精确 command。
 
@@ -261,7 +255,7 @@ Bilibili source 优先使用官方 legacy space API，避免先触发 WBI 风控
 
 如所在网络持续触发 Bilibili 风控，可在本地 scheduler 环境设置完整浏览器 cookie：`BILIBILI_COOKIE="SESSDATA=...; bili_jct=...; DedeUserID=..."`。也兼容只设置 `BILIBILI_SESSDATA`，但完整 cookie 更稳定。cookie 禁止提交到 GitHub。
 
-## 更丝滑的 Codex skill 安装
+## Codex 安装契约
 
 当前 repo 已经把 skill 放在：
 
@@ -269,12 +263,14 @@ Bilibili source 优先使用官方 legacy space API，避免先触发 WBI 风控
 _system/repo/skill/SKILL.md
 ```
 
-下一步可以把安装说明优化成两条路径：
+Codex 必须把 repo 和 template 当作不可变安装输入，在 repo 外创建真实 vault，并在结束前完成：
 
-- 对 Codex 用户：从 GitHub repo 安装 `personal-finance-kiwi-kb` skill，然后直接说 “Use the personal-finance-kiwi-kb skill to initialize my personal finance vault.”
-- 对不熟悉 Codex skill 的用户：clone repo 后运行 guided setup，等 vault 建好后再让 Codex 读取 `_system/repo/skill/SKILL.md`。
+1. 写入仅本机保存的 source 与 transcript 配置。
+2. 创建并确认本地 daily automation。
+3. 写入 active automation receipt。
+4. 运行 `python3 _system/automation/doctor.py --vault <vault-path> --require-automation`。
 
-这样技术用户可以一键安装 skill，新手用户也可以先按 README 完成 setup。
+doctor 未返回 `status: ready` 时，Codex 不得声称安装完成。
 
 ## Skill structure
 
@@ -294,7 +290,9 @@ personal-finance-kiwi-kb/
 │   ├── profile/
 │   └── _system/
 └── _system/repo/scripts/
+    ├── bootstrap_personal_finance_kb.py
     ├── init_personal_finance_kb.py
+    ├── doctor.py
     ├── install_media_tools.py
     ├── install_whisper_model.py
     ├── check_template_links.py

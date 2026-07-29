@@ -9,47 +9,45 @@ Use this skill to help a user create and operate a local-first personal finance 
 
 ## First-Run Welcome
 
-When first triggered, briefly explain:
+When first triggered, explain briefly:
 
-> I can help you create a local Obsidian personal finance knowledge base that grows from sources you approve. I will ask which YouTube channels, podcast feeds, and books you trust; how often you want updates; and whether transcripts should use official captions, local Whisper, or an API fallback.
+> I will handle the technical setup. You only need to confirm the required apps, choose where the vault lives, approve sources, choose transcript mode, and choose the daily check cadence.
 
-Then ask for the vault path or use the current working directory if it already contains `_system/repo/vault-template/` or `00_Home.md`.
+First confirm that the user has installed and signed in to:
 
-## Guided Setup
+- ChatGPT desktop with Codex: `https://chatgpt.com/download/`
+- Obsidian: `https://obsidian.md/download`
 
-Collect these parameters from the user:
+The user downloads GUI apps themselves. If either is missing, provide the
+official link and pause before creating the vault.
 
-- Target vault folder.
-- Main language: default Simplified Chinese.
-- YouTube channels: display name plus channel URL or RSS feed URL.
-- Podcast feeds: display name plus RSS URL.
-- Books: title, author/creator, and whether the user already owns an EPUB/PDF/WeRead highlights.
-- Update cadence: default every 24h.
-- Transcript policy:
-  - `local_whisper`: recommended for privacy-first long audio/video.
-  - `api_fallback`: official transcript first, API ASR only with explicit user approval.
-  - `metadata_only`: collect feed metadata but do not auto-transcribe.
-- Local model preference:
-  - `ggml-base.bin`: lighter/faster, lower accuracy.
-  - `ggml-small.bin`: recommended default.
-  - `ggml-medium.bin`: slower, better quality if the machine can handle it.
+## Mandatory Bootstrap Workflow
 
-If this repo is available, run:
-
-```bash
-python3 _system/repo/scripts/init_personal_finance_kb.py --vault _system/repo/vault-template --force
-```
-
-Use the user's actual vault path instead of `vault-template` when initializing a real vault.
-
-When the user chooses `local_whisper`, the setup should offer to download the default `ggml-small.bin` model through:
+1. Treat the cloned repository and `_system/repo/vault-template/` as immutable
+   public installer files, never as the user's live vault.
+2. Ask for:
+   - an external target vault path
+   - approved YouTube, Podcast, Bilibili, and book sources
+   - transcript mode, default `local_whisper`
+   - daily cadence or preferred local run time
+3. Write the answers to a temporary JSON file outside the repository using the
+   shape in `_system/repo/config/setup.example.json`. Set both prerequisite
+   confirmations to `true` only after the user confirms them.
+4. Run:
 
 ```bash
-python3 _system/repo/scripts/install_media_tools.py --vault <vault-path>
-python3 _system/repo/scripts/install_whisper_model.py --vault <vault-path> --model ggml-small.bin
+python3 _system/repo/scripts/bootstrap_personal_finance_kb.py \
+  --vault <external-vault-path> \
+  --config <temporary-setup-json> \
+  --non-interactive
 ```
 
-Explain that the media installer provides vault-local yt-dlp, ffmpeg, and OpenCC. Once the model is downloaded, transcription can run on the user's machine without ASR API usage fees. Do not commit vendored dependencies or model binaries.
+5. Create the local daily automation before reporting completion.
+6. Write the automation receipt only after the automation is confirmed active.
+7. Run doctor with `--require-automation`.
+8. Continue fixing technical failures until doctor passes. Stop only for a
+   required user permission, app install, source approval, or unavailable
+   platform capability.
 
 ## Vault Structure
 
@@ -151,8 +149,25 @@ Daily:
 - Read `knowledge_growth_candidates` from the runner output. For each candidate, create/update the grouped source note, complete Topic Absorption, and update `_system/navigation/index.md`, `00_Home.md`, and `_system/logs/log.md`.
 - Set the inbox item to `ingested: true` only after every required knowledge-layer write succeeds. For an unconsumed item use `kiwi_ready` / `ai_draft`; if it was already consumed or reflected, preserve that higher human status instead. Leave `ingested: false` on failure so it retries later.
 - Never change `consumed` or `reflected` during automation.
-- For a 24h runner, prefer a local scheduler: macOS `launchd`, Linux `cron`/systemd timer, or Codex automation when available. The runner should call the vault's `_system/automation/daily_intake.py` against approved sources only.
-- When creating a Codex scheduled task, verify that `.codex/rules/personal-finance-kb.rules` is installed, tell the user to trust the vault and restart Codex once, and make the task prompt explicitly run `python3 automation/daily_intake.py` outside the network-disabled sandbox. If the runner returns the sandbox `execution_error`, retry the same approved command once outside the sandbox.
+- Use Codex `automation_update` when available. Otherwise configure `launchd`,
+  cron, or a systemd timer and clearly identify the fallback.
+- Verify `.codex/rules/personal-finance-kb.rules`, ask the user to trust the
+  external vault project, and restart ChatGPT desktop once so the rule loads.
+- The scheduled prompt must run `python3 automation/daily_intake.py` outside
+  the network-disabled sandbox, process `knowledge_growth_candidates`, complete
+  Topic Absorption, update index/Home/log, and preserve `consumed/reflected`.
+- After confirming the automation is active, write:
+
+```json
+{
+  "status": "ACTIVE",
+  "runner": "python3 automation/daily_intake.py",
+  "managed_by": "codex_automation",
+  "consumed_reflected_unchanged": true
+}
+```
+
+to `_system/automation/automation_receipt.json`.
 
 Weekly:
 
@@ -184,4 +199,21 @@ For smoother Codex installation, keep the skill folder self-contained and point 
 Install the skill from Daisyyyyyyyyyyy/personal-finance-kiwi-kb, folder _system/repo/skill.
 ```
 
-After installation, users should be able to trigger it with: "Use the personal-finance-kiwi-kb skill to initialize my personal finance vault."
+## Completion Contract
+
+Run:
+
+```bash
+python3 _system/automation/doctor.py --vault <vault-path> --require-automation
+```
+
+Report "setup complete" only when it returns `status: ready`. A completed setup
+has an external vault, private local config, required tools for the selected
+transcript mode, an active daily automation receipt, and a successful intake
+dry-run.
+
+Canonical trigger:
+
+```text
+请安装并使用 Daisyyyyyyyyyyy/personal-finance-kiwi-kb，自动搭建并配置我的个人理财知识库。
+```

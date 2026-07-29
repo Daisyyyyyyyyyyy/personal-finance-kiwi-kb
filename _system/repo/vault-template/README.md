@@ -7,20 +7,24 @@
 
 ## 中文
 
-这是一个可复制的 Obsidian vault template，用来建立本地优先、AI 可维护、用户亲自学习的个人理财知识库。
+这是一个只读、可复制的 Obsidian vault template，用来建立本地优先、AI 可维护、用户亲自学习的个人理财知识库。
 
 ## 使用方式
 
-1. 用 Obsidian 打开这个 `_system/repo/vault-template/` folder，或把它复制成一个新的 vault folder。
-2. 让 Codex 或其他 agent 使用 repo 中的 `_system/repo/skill/SKILL.md` 引导初始化。
-3. 初始化时填写：
+不要直接打开或修改公开 repo 里的这个 folder。它只是 bootstrap 的安装输入，真实 vault 必须创建在 repo 外。
+
+1. 用户本人安装并登录 [ChatGPT desktop with Codex](https://chatgpt.com/download/) 和 [Obsidian](https://obsidian.md/download/)。
+2. 把这句话发给 Codex：`请安装并使用 Daisyyyyyyyyyyy/personal-finance-kiwi-kb，自动搭建并配置我的个人理财知识库。`
+3. Codex 读取 repo 中的 `_system/repo/skill/SKILL.md`，把模板复制到 repo 外的新 vault。
+4. 初始化时填写：
    - 你信任的 YouTube channels。
    - 你信任的 podcast RSS feeds。
    - 你准备导入的书籍。
    - 更新频率。
    - transcript 获取方式：official captions first、本地 Whisper fallback、或 API fallback。
    - 如果选择本地 Whisper，是否安装 vault-local media tools 并下载默认推荐的 `ggml-small.bin`。
-4. 初始化完成后，从 `00_Home.md` 开始使用。
+5. Codex 创建 daily automation 并运行 doctor；只有 `status: ready` 才算完成。
+6. 用户用 Obsidian 打开新建的外部 vault，从 `00_Home.md` 开始使用。
 
 选择本地 Whisper 后，setup 会安装本地 `yt-dlp`、ffmpeg、OpenCC 并下载 model；随后可在本机转录 podcast/video，不需要 ASR API 调用费用。这些依赖、模型和音频都应留在本地，不提交到 GitHub。
 
@@ -39,20 +43,24 @@
 
 ## English
 
-This is a copyable Obsidian vault template for building a local-first personal finance knowledge base maintained by an AI agent.
+This is an immutable, copyable Obsidian vault template for building a local-first personal finance knowledge base maintained by an AI agent.
 
 ## How to use
 
-1. Open this `_system/repo/vault-template/` folder in Obsidian, or copy it into a new vault folder.
-2. Ask Codex or another agent to use `_system/repo/skill/SKILL.md` from the repo.
-3. During setup, provide:
+Do not open or personalize this folder inside the public repo. It is bootstrap input; the live vault must be created outside the repo.
+
+1. The user installs and signs in to [ChatGPT desktop with Codex](https://chatgpt.com/download/) and [Obsidian](https://obsidian.md/download/).
+2. Send Codex: `Please install and use Daisyyyyyyyyyyy/personal-finance-kiwi-kb to automatically build and configure my personal finance knowledge base.`
+3. Codex reads `_system/repo/skill/SKILL.md` and copies this template to a new external vault.
+4. During setup, provide:
    - trusted YouTube channels
    - trusted podcast RSS feeds
    - books you plan to add
    - update cadence
    - transcript mode: official captions first, local Whisper fallback, or API fallback
    - whether to install vault-local media tools and download the recommended `ggml-small.bin` model
-4. Start from `00_Home.md`.
+5. Codex creates the daily automation and runs doctor; setup is complete only at `status: ready`.
+6. Open the new external vault in Obsidian and start from `00_Home.md`.
 
 With local Whisper, setup installs local yt-dlp, ffmpeg, and OpenCC, then downloads the model. Podcast/video transcription can run locally without ASR API fees. Keep dependencies, models, and audio out of GitHub.
 

@@ -10,7 +10,7 @@ updated: 2026-07-29
 
 ## 第一次使用
 
-- [ ] 运行 guided setup，添加你信任的 YouTube channels、podcast RSS feeds 和书籍。
+- [ ] 确认 bootstrap 已完成，并添加你信任的 YouTube channels、podcast RSS feeds 和书籍。
 - [ ] 确认 source registry：`_system/raw/source_registry.md`。
 - [ ] 选择 update cadence，默认每天检查一次。
 - [ ] 选择 transcript 方式：official captions first，本地 Whisper fallback。
@@ -31,7 +31,7 @@ updated: 2026-07-29
 
 | 来源 | AI 已预读 | 用户已读 | 用户已反思 | 继续 |
 |---|---:|---:|---:|---|
-| 待添加 | - | - | - | 运行 guided setup |
+| 待添加 | - | - | - | 请 Codex 更新 approved sources |
 
 ### 书籍
 

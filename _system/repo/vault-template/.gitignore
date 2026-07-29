@@ -1,0 +1,42 @@
+# Secrets and private user data
+.env
+*.key
+*.pem
+profile/
+dashboard/
+
+# Approved sources, raw material, inbox, and operational state
+_system/raw/
+_system/inbox/
+_system/source_cards/
+_system/logs/
+_system/health/
+_system/archive/
+_system/automation/sources.json
+_system/automation/local_settings.json
+_system/automation/state.json
+_system/automation/feed_cache.json
+_system/automation/bootstrap_receipt.json
+_system/automation/automation_receipt.json
+
+# Local dependencies, models, and media
+_system/automation/.vendor/
+_system/automation/models/
+_system/automation/bin/
+*.epub
+*.pdf
+*.mp3
+*.m4a
+*.wav
+*.mp4
+*.webm
+
+# Obsidian and operating-system state
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache/
+.obsidian/plugins/
+.trash/
+.DS_Store
+__pycache__/
+*.pyc

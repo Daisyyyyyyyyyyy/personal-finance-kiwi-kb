@@ -21,8 +21,8 @@ jobs:
         run: python -m compileall -q automation _system/automation _system/repo/scripts
       - name: Automation tests
         run: python -m unittest discover -s _system/automation -p "test_*.py"
-      - name: Setup tests
-        run: python -m unittest _system/repo/scripts/test_init_personal_finance_kb.py
+      - name: Setup and fresh-install tests
+        run: python -m unittest discover -s _system/repo/scripts -p "test_*.py"
       - name: Template links
         run: python _system/repo/scripts/check_template_links.py
       - name: Public release boundary

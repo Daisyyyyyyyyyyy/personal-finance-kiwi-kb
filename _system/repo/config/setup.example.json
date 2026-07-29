@@ -1,0 +1,31 @@
+{
+  "prerequisites": {
+    "chatgpt_desktop_confirmed": true,
+    "obsidian_confirmed": true
+  },
+  "language": "zh-CN",
+  "cadence_hours": 24,
+  "transcript_policy": {
+    "mode": "local_whisper",
+    "local_model": "ggml-small.bin"
+  },
+  "sources": [
+    {
+      "type": "podcast",
+      "display_name": "Example Podcast",
+      "feed_url": "https://example.com/feed.xml"
+    }
+  ],
+  "books": [
+    {
+      "title": "Example Book",
+      "creator": "Example Author",
+      "status": "planned"
+    }
+  ],
+  "install": {
+    "media_tools": true,
+    "whisper_model": true,
+    "whisper_cpp": true
+  }
+}

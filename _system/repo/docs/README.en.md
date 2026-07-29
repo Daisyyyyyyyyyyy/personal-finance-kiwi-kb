@@ -53,30 +53,33 @@ Normal notes often grow into a pile of saved material where it is unclear what y
 
 That means AI can grow the knowledge base ahead of the user, but it cannot pretend "AI read it" means "you learned it."
 
-## How to use
+## One-sentence start
 
-### 1. Clone or download this repo
+First, the user installs and signs in to these apps from their official sites:
+
+- [ChatGPT desktop with Codex](https://chatgpt.com/download/)
+- [Obsidian](https://obsidian.md/download)
+
+Then send this one sentence to Codex:
+
+```text
+Please install and use Daisyyyyyyyyyyy/personal-finance-kiwi-kb to automatically build and configure my personal finance knowledge base.
+```
+
+Codex clones the repo, reads the skill, creates the real vault outside the repo, collects local configuration, installs user-approved dependencies, creates the daily automation, and runs doctor. The user only confirms the apps, vault location, trusted sources, transcript mode, and schedule.
+
+`_system/repo/vault-template/` is immutable public installer input. Never use it as the live vault or write personal configuration into it.
+
+## Manual fallback
 
 ```bash
 git clone https://github.com/Daisyyyyyyyyyyy/personal-finance-kiwi-kb.git
 cd personal-finance-kiwi-kb
+python3 _system/repo/scripts/bootstrap_personal_finance_kb.py \
+  --vault "$HOME/Documents/Personal Finance Knowledge Base"
 ```
 
-### 2. Open the starter vault
-
-Open this folder in Obsidian:
-
-```text
-_system/repo/vault-template/
-```
-
-### 3. Run guided setup
-
-```bash
-python3 _system/repo/scripts/init_personal_finance_kb.py --vault _system/repo/vault-template --force
-```
-
-The setup asks:
+Bootstrap asks:
 
 - Which YouTube channels should be trusted sources?
 - Which podcast RSS feeds should be trusted sources?
@@ -87,9 +90,9 @@ The setup asks:
 
 If you choose `local_whisper`, setup offers to install vault-local `yt-dlp`, ffmpeg, and OpenCC, then download the recommended `ggml-small.bin` model. Podcast/video download, conversion, and transcription can then run locally without ASR API fees. These dependencies and model files stay local and should not be committed.
 
-When run from this repo, setup also copies reusable automation scripts, media/model installers, and templates into the target vault.
+Bootstrap copies reusable automation scripts, media/model installers, doctor, and templates into the external target vault. Setup is complete only after doctor reports `status: ready` and an active daily automation receipt is present.
 
-### 4. Use it as an agent skill
+## Use it as an agent skill
 
 Point your agent to:
 
@@ -97,15 +100,11 @@ Point your agent to:
 _system/repo/skill/SKILL.md
 ```
 
-Then say:
+Then use the one-sentence prompt above.
 
-```text
-Use the personal-finance-kiwi-kb skill to initialize my personal finance vault.
-```
+## What does bootstrap collect?
 
-## What does guided setup collect?
-
-Guided setup does not choose sources for the user. It writes the user's already-trusted sources into local configuration. It collects:
+Bootstrap does not choose sources for the user. It writes the user's already-trusted sources into local configuration. It collects:
 
 - YouTube channel display name and channel URL / RSS feed URL.
 - Podcast display name and RSS feed URL.
@@ -120,16 +119,11 @@ Guided setup does not choose sources for the user. It writes the user's already-
   - `ggml-small.bin`: recommended default balance.
   - `ggml-medium.bin`: slower, better quality.
 
-## Trigger phrases
+## Recommended trigger
 
-Try prompts like:
-
-- "Create my personal finance kiwi knowledge base."
-- "Initialize this Obsidian finance vault."
-- "Add my trusted YouTube channels and podcast feeds."
-- "Set up transcript intake with local Whisper."
-- "Turn my finance sources into notes and topic pages."
-- "Run a health check on my finance KB."
+```text
+Please install and use Daisyyyyyyyyyyy/personal-finance-kiwi-kb to automatically build and configure my personal finance knowledge base.
+```
 
 ## Design philosophy
 
@@ -166,11 +160,11 @@ This repo does not ship model binaries. Suggested starting points:
 You can also run the installer directly:
 
 ```bash
-python3 _system/repo/scripts/install_media_tools.py --vault _system/repo/vault-template
-python3 _system/repo/scripts/install_whisper_model.py --vault _system/repo/vault-template --model ggml-small.bin
+python3 _system/repo/scripts/install_media_tools.py --vault "/path/to/your/external/vault"
+python3 _system/repo/scripts/install_whisper_model.py --vault "/path/to/your/external/vault" --model ggml-small.bin
 ```
 
-When initializing your own vault, replace `--vault` with your vault path.
+`--vault` must point to a real vault outside the public repository.
 
 ## Maintenance cadence
 
@@ -223,7 +217,7 @@ python3 _system/automation/daily_intake.py
 After cloning or initializing a vault:
 
 1. Trust the project in Codex.
-2. Confirm that `.codex/rules/personal-finance-kb.rules` exists; guided setup copies it automatically.
+2. Confirm that `.codex/rules/personal-finance-kb.rules` exists; bootstrap copies it automatically.
 3. Fully quit and reopen Codex so the new rule is loaded.
 4. Make the scheduled task use one of the exact commands above.
 
@@ -261,7 +255,7 @@ If the local network is temporarily unavailable, daily intake records the proble
 
 Users with persistent Bilibili risk control may set a full browser cookie in the local scheduler environment: `BILIBILI_COOKIE="SESSDATA=...; bili_jct=...; DedeUserID=..."`. `BILIBILI_SESSDATA` alone is still supported, but the full cookie is more stable. Cookies must never be committed.
 
-## Smoother Codex Skill Installation
+## Codex completion contract
 
 The skill currently lives at:
 
@@ -269,12 +263,14 @@ The skill currently lives at:
 _system/repo/skill/SKILL.md
 ```
 
-The next packaging step is to support two onboarding paths:
+Codex must treat the repo and template as immutable installer input, create the real vault outside the repo, and complete all of the following:
 
-- For Codex users: install the `personal-finance-kiwi-kb` skill from this GitHub repo, then say "Use the personal-finance-kiwi-kb skill to initialize my personal finance vault."
-- For non-technical users: clone the repo, run guided setup, then ask Codex to read `_system/repo/skill/SKILL.md` after the vault is created.
+1. Write source and transcript configuration that stays local.
+2. Create and confirm the local daily automation.
+3. Write an active automation receipt.
+4. Run `python3 _system/automation/doctor.py --vault <vault-path> --require-automation`.
 
-This gives technical users a skill-first path while keeping a README-first path for beginners.
+Codex must not claim completion unless doctor reports `status: ready`.
 
 ## Skill structure
 
@@ -294,7 +290,9 @@ personal-finance-kiwi-kb/
 │   ├── profile/
 │   └── _system/
 └── _system/repo/scripts/
+    ├── bootstrap_personal_finance_kb.py
     ├── init_personal_finance_kb.py
+    ├── doctor.py
     ├── install_media_tools.py
     ├── install_whisper_model.py
     ├── check_template_links.py

@@ -16,3 +16,7 @@ For public templates:
 - Include structure, templates, scripts, and sample pages.
 - Do not include copyrighted books or full media transcripts.
 - Do not include private reflections unless intentionally anonymized.
+- Never use the public repo's bundled template as a live vault.
+- Bootstrap to an external folder with a privacy-first `.gitignore`.
+- Keep source configuration, automation receipts, raw media, profiles, and
+  dashboards in the external vault only.

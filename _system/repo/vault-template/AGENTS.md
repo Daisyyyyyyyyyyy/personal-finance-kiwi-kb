@@ -2,6 +2,14 @@
 
 This vault is a local-first, Obsidian-compatible personal finance knowledge base inspired by Karpathy's llm-wiki pattern.
 
+## First-Run Completion
+
+- This folder must be an external copied vault, not the public repo's bundled `vault-template`.
+- Confirm ChatGPT desktop with Codex and Obsidian are installed by the user.
+- Do not report setup complete until the daily automation is confirmed active,
+  `_system/automation/automation_receipt.json` exists, and
+  `_system/automation/doctor.py --require-automation` returns `status: ready`.
+
 ## Core Rules
 
 - Main reader-facing language is Simplified Chinese; keep established technical terms in English when clearer.

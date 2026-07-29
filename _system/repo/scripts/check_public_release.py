@@ -45,12 +45,19 @@ REQUIRED_PATHS = (
     ".codex/rules/personal-finance-kb.rules",
     "automation/daily_intake.py",
     "_system/raw/source_registry.example.md",
+    "_system/repo/config/setup.example.json",
+    "_system/repo/scripts/bootstrap_personal_finance_kb.py",
+    "_system/repo/scripts/doctor.py",
     "_system/repo/scripts/init_personal_finance_kb.py",
     "_system/repo/scripts/install_media_tools.py",
     "_system/repo/scripts/install_whisper_model.py",
+    "_system/repo/vault-template/.gitignore",
     "_system/repo/vault-template/_system/raw/source_registry.md",
     "_system/repo/vault-template/wiki/notes/穷查理宝典/穷查理宝典.note.md",
 )
+INTENTIONALLY_IGNORED_TEMPLATE_PATHS = {
+    "_system/repo/vault-template/_system/raw/source_registry.md",
+}
 
 
 def git_output(*args: str) -> str:
@@ -152,7 +159,7 @@ def main() -> int:
         path = ROOT / relative
         if not path.exists():
             failures.append(f"required public file is missing: {relative}")
-        elif ignored(relative):
+        elif ignored(relative) and relative not in INTENTIONALLY_IGNORED_TEMPLATE_PATHS:
             failures.append(f"required public file is ignored by git: {relative}")
 
     if not ignored("_system/raw/source_registry.md"):
