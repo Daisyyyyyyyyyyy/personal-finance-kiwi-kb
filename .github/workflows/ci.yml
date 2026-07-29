@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python
+        run: python -m compileall -q automation _system/automation _system/repo/scripts
+      - name: Automation tests
+        run: python -m unittest discover -s _system/automation -p "test_*.py"
+      - name: Setup tests
+        run: python -m unittest _system/repo/scripts/test_init_personal_finance_kb.py
+      - name: Template links
+        run: python _system/repo/scripts/check_template_links.py
+      - name: Public release boundary
+        run: python _system/repo/scripts/check_public_release.py

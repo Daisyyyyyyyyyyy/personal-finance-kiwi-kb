@@ -1,0 +1,30 @@
+# Daily intake needs public RSS/caption access when a Codex scheduled task
+# runs with workspace-write permissions. Keep this exception command-specific.
+prefix_rule(
+    pattern = ["python3", "automation/daily_intake.py"],
+    decision = "allow",
+    justification = "Run the approved-source Personal Finance KB intake outside the network-disabled Codex sandbox.",
+    match = [
+        "python3 automation/daily_intake.py",
+        "python3 automation/daily_intake.py --force",
+        "python3 automation/daily_intake.py --force --skip-transcripts",
+    ],
+    not_match = [
+        "python3 automation/fetch_transcript.py",
+        "python3 _system/automation/daily_intake.py",
+    ],
+)
+
+prefix_rule(
+    pattern = ["python3", "_system/automation/daily_intake.py"],
+    decision = "allow",
+    justification = "Run the approved-source Personal Finance KB intake outside the network-disabled Codex sandbox.",
+    match = [
+        "python3 _system/automation/daily_intake.py",
+        "python3 _system/automation/daily_intake.py --force --skip-transcripts",
+    ],
+    not_match = [
+        "python3 _system/automation/check_feeds.py",
+        "python3 automation/daily_intake.py",
+    ],
+)

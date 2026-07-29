@@ -1,0 +1,40 @@
+{
+  "sources": [
+    {
+      "source_id": "example_youtube",
+      "display_name": "Example YouTube Channel",
+      "type": "youtube",
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=CHANNEL_ID",
+      "channel_url": "https://www.youtube.com/channel/CHANNEL_ID",
+      "approved": false,
+      "auto_check_updates": true,
+      "auto_create_inbox_note": true,
+      "auto_fetch_transcript": "always",
+      "requires_human_reflection": true
+    },
+    {
+      "source_id": "example_bilibili",
+      "display_name": "Example Bilibili Creator",
+      "type": "bilibili",
+      "feed_url": "https://space.bilibili.com/123456789",
+      "channel_url": "https://space.bilibili.com/123456789",
+      "fallback_feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=CHANNEL_ID",
+      "approved": false,
+      "auto_check_updates": true,
+      "auto_create_inbox_note": true,
+      "auto_fetch_transcript": "never",
+      "requires_human_reflection": true
+    },
+    {
+      "source_id": "example_podcast",
+      "display_name": "Example Podcast",
+      "type": "podcast",
+      "feed_url": "https://example.com/rss.xml",
+      "approved": false,
+      "auto_check_updates": true,
+      "auto_create_inbox_note": true,
+      "auto_fetch_transcript": "always",
+      "requires_human_reflection": true
+    }
+  ]
+}

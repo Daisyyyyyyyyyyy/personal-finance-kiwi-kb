@@ -1,0 +1,77 @@
+# Local secrets
+.env
+*.key
+*.pem
+.claudian/
+.pnpm-store/
+
+# Local working vault content. The public starter vault lives in `_system/repo/vault-template/`.
+/00_Home.md
+/wiki/
+/dashboard/
+/profile/
+/_system/inbox/
+/_system/source_cards/
+/_system/navigation/
+/_system/health/
+/_system/logs/
+/_system/archive/
+/_system/video_assets/
+
+# Local Obsidian/cache noise
+.obsidian/
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache/
+.obsidian/plugins/
+.trash/
+.DS_Store
+
+# Private filled-in profiles. Keep the public sample profile tracked.
+profile/*.private.md
+!profile/personal_financial_profile.md
+
+# Raw source material can be large, private, copyrighted, or all three.
+# Keep only README/placeholders and a blank registry example in the repository.
+# The active source registry records the owner's approved sources and stays local.
+_system/raw/**
+!_system/raw/
+!_system/raw/README.md
+!_system/raw/source_registry.example.md
+
+# Generated raw/intermediate artifacts if users place files elsewhere.
+**/*.mp3
+**/*.m4a
+**/*.wav
+**/*.mp4
+**/*.webm
+**/*.epub
+**/*.pdf
+**/glm_chunks*/
+**/glm_results*/
+
+# Automation dependencies and local model binaries
+_system/automation/.vendor/
+_system/automation/models/
+_system/automation/bin/
+_system/automation/__pycache__/
+**/_system/automation/.vendor/
+**/_system/automation/models/
+**/_system/automation/bin/
+**/_system/automation/__pycache__/
+__pycache__/
+*.pyc
+
+# Generated operational outputs
+_system/health/*.md
+_system/logs/log.md
+_system/archive/*.md
+
+# Local automation state
+_system/automation/state.json
+_system/automation/feed_cache.json
+_system/automation/sources.json
+_system/automation/sources.yml
+
+# Keep public examples/templates instead.
+!_system/automation/sources.example.json
