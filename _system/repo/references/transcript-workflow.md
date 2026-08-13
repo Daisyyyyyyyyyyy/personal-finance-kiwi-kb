@@ -46,4 +46,6 @@ python3 _system/repo/scripts/install_whisper_model.py --vault <vault-path> --mod
 
 The model should live under `_system/automation/models/` in the user's local vault and must stay out of git.
 
+Local transcription uses whisper.cpp GPU acceleration by default (Metal on supported Apple hardware), with up to 8 CPU assist threads. Use `--cpu` only as a compatibility fallback. The default output is `transcript.md`; add `--srt` only when timestamped subtitles are required.
+
 After a transcript becomes available, daily intake returns it in `knowledge_growth_candidates` until the agent completes source-note creation, Topic Absorption, index/Home/log updates, and marks only `ingested: true`. Failed writeback leaves it queued; `consumed` and `reflected` never change automatically.

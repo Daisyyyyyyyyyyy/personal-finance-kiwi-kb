@@ -12,6 +12,63 @@ import transcribe_media
 
 
 class TranscribeMediaTests(unittest.TestCase):
+    def test_gpu_is_default_with_explicit_cpu_fallback(self) -> None:
+        parser = transcribe_media.build_parser()
+        default_args = parser.parse_args(["note.md", "--model", "model.bin"])
+        cpu_args = parser.parse_args(["note.md", "--model", "model.bin", "--cpu"])
+        gpu_args = parser.parse_args(["note.md", "--model", "model.bin", "--gpu"])
+
+        self.assertTrue(default_args.use_gpu)
+        self.assertFalse(cpu_args.use_gpu)
+        self.assertTrue(gpu_args.use_gpu)
+
+    def test_transcribe_uses_gpu_threads_and_skips_srt_by_default(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            out_dir = Path(temp_dir)
+            wav_path = out_dir / "audio.wav"
+            model_path = out_dir / "model.bin"
+            wav_path.write_bytes(b"audio")
+            model_path.write_bytes(b"model")
+
+            def fake_run(command: list[str], cwd: Path = transcribe_media.ROOT) -> None:
+                (out_dir / "machine_transcript.txt").write_text("transcript", encoding="utf-8")
+
+            with (
+                mock.patch.object(transcribe_media.shutil, "which", return_value="/opt/homebrew/bin/whisper-cli"),
+                mock.patch.object(transcribe_media, "run", side_effect=fake_run) as run,
+            ):
+                transcribe_media.transcribe(
+                    wav_path, model_path, out_dir, "zh", True, "original", "", False, False, 8, False
+                )
+
+        command = run.call_args.args[0]
+        self.assertNotIn("-ng", command)
+        self.assertEqual(command[command.index("-t") + 1], "8")
+        self.assertNotIn("-osrt", command)
+
+    def test_cpu_fallback_disables_gpu(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            out_dir = Path(temp_dir)
+            wav_path = out_dir / "audio.wav"
+            model_path = out_dir / "model.bin"
+            wav_path.write_bytes(b"audio")
+            model_path.write_bytes(b"model")
+
+            def fake_run(command: list[str], cwd: Path = transcribe_media.ROOT) -> None:
+                (out_dir / "machine_transcript.txt").write_text("transcript", encoding="utf-8")
+
+            with (
+                mock.patch.object(transcribe_media.shutil, "which", return_value="/opt/homebrew/bin/whisper-cli"),
+                mock.patch.object(transcribe_media, "run", side_effect=fake_run) as run,
+            ):
+                transcribe_media.transcribe(
+                    wav_path, model_path, out_dir, "zh", False, "original", "", False, False, 4, True
+                )
+
+        command = run.call_args.args[0]
+        self.assertIn("-ng", command)
+        self.assertIn("-osrt", command)
+
     def test_youtube_download_uses_path_command_without_bundled_binary(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             out_dir = Path(temp_dir)

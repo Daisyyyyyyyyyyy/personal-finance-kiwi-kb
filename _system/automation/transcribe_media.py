@@ -27,6 +27,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -271,6 +272,8 @@ def transcribe(
     prompt: str,
     diarize: bool,
     tinydiarize: bool,
+    threads: int,
+    write_srt: bool,
 ) -> Path:
     whisper = shutil.which("whisper-cli") or shutil.which("main")
     if not whisper:
@@ -281,6 +284,8 @@ def transcribe(
     cmd = [
         whisper,
         *([] if use_gpu else ["-ng"]),
+        "-t",
+        str(threads),
         "-m",
         str(model),
         "-f",
@@ -299,7 +304,7 @@ def transcribe(
         *(["-di"] if diarize else []),
         *(["-tdrz"] if tinydiarize else []),
         "-otxt",
-        "-osrt",
+        *(["-osrt"] if write_srt else []),
         "-of",
         str(out_base),
     ]
@@ -310,7 +315,7 @@ def transcribe(
     transcript_text = normalize_script(transcript_txt.read_text(encoding="utf-8", errors="replace"), script)
     transcript_txt.write_text(transcript_text, encoding="utf-8")
     transcript_srt = out_base.with_suffix(".srt")
-    if transcript_srt.exists():
+    if write_srt and transcript_srt.exists():
         transcript_srt.write_text(
             normalize_script(transcript_srt.read_text(encoding="utf-8", errors="replace"), script),
             encoding="utf-8",
@@ -341,18 +346,46 @@ def transcribe(
     return transcript_md
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument("note", type=Path)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--language", default="zh")
     parser.add_argument("--script", choices=["simplified", "original"], default="simplified")
     parser.add_argument("--prompt", default=DEFAULT_SIMPLIFIED_PROMPT)
-    parser.add_argument("--gpu", action="store_true", help="Use whisper.cpp GPU backend. Default is CPU for stability.")
+    backend = parser.add_mutually_exclusive_group()
+    backend.add_argument(
+        "--gpu",
+        dest="use_gpu",
+        action="store_true",
+        help="Use the whisper.cpp GPU backend (default; retained for command compatibility).",
+    )
+    backend.add_argument(
+        "--cpu",
+        dest="use_gpu",
+        action="store_false",
+        help="Disable GPU acceleration and force CPU decoding.",
+    )
+    parser.set_defaults(use_gpu=True)
+    parser.add_argument(
+        "--threads",
+        type=int,
+        default=min(os.cpu_count() or 4, 8),
+        help="CPU threads used to assist decoding.",
+    )
+    parser.add_argument(
+        "--srt",
+        action="store_true",
+        help="Also save an SRT subtitle file. Off by default; transcript.md is always saved.",
+    )
     parser.add_argument("--diarize", action="store_true", help="Use whisper.cpp stereo diarization when speakers are separated by channel.")
     parser.add_argument("--tinydiarize", action="store_true", help="Use whisper.cpp tinydiarize if the selected model supports it.")
     parser.add_argument("--write", action="store_true")
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
 
     note_path = args.note if args.note.is_absolute() else ROOT / args.note
     content = note_path.read_text(encoding="utf-8")
@@ -369,25 +402,33 @@ def main() -> int:
 
     wav_path = out_dir / "audio.wav"
     convert_to_wav(audio_path, wav_path)
+    started = time.monotonic()
     transcript_path = transcribe(
         wav_path,
         args.model,
         out_dir,
         args.language,
-        args.gpu,
+        args.use_gpu,
         args.script,
         args.prompt,
         args.diarize,
         args.tinydiarize,
+        args.threads,
+        args.srt,
     )
+    elapsed_seconds = round(time.monotonic() - started, 1)
 
     if args.write:
         content = set_frontmatter_value(content, "transcript_status", "machine_transcript")
         content = set_frontmatter_value(content, "raw_completeness", "machine_transcript")
-        content = append_note(content, f"Machine transcript saved to `{transcript_path.relative_to(ROOT)}`.")
+        content = append_note(
+            content,
+            f"Machine transcript saved to `{transcript_path.relative_to(ROOT)}` "
+            f"in {elapsed_seconds}s using {'GPU' if args.use_gpu else 'CPU'} with {args.threads} threads.",
+        )
         note_path.write_text(content, encoding="utf-8")
 
-    print(f"saved {transcript_path.relative_to(ROOT)}")
+    print(f"saved {transcript_path.relative_to(ROOT)} in {elapsed_seconds}s")
     return 0
 
 

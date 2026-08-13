@@ -66,6 +66,7 @@ When `raw_completeness` is only `show_notes_only` or `needs_transcription`, wiki
 - YouTube: uses public timedtext caption endpoints.
 - Xiaoyuzhou: reads public episode page metadata and records transcript probes.
 - Local machine transcription: `python3 _system/automation/transcribe_media.py <inbox-note> --model <model-path> --write`
+- Local runs use whisper.cpp GPU acceleration by default (Metal on supported Apple hardware), up to 8 CPU assist threads, and write `transcript.md`. Use `--cpu` only as a compatibility fallback and `--srt` only when timestamped subtitles are needed.
 - Machine transcription is separate because it downloads audio and requires local tools.
 - Local transcription defaults to Simplified Chinese output. Use `--script original` to preserve Whisper's original script choice.
 - Existing Traditional Chinese machine transcripts can get a companion file with `python3 _system/automation/simplify_transcript.py <raw-source-folder>`.
@@ -111,7 +112,7 @@ In one long-form podcast benchmark of about 28 minutes:
 
 - GLM-ASR probe with `--timeout 35 --connect-timeout 8 --retries 0` found 30s, 25s, 20s, 15s, and 10s chunks unstable on the first two chunks; 5s cached chunks were stable.
 - GLM-ASR at 5s would require 338 requests for this 28-minute episode, so it should not be used as an interactive full-transcription default.
-- Local whisper.cpp `small` on CPU transcribed a 30s sample in about 5.9s, but the full 28-minute episode took about 14m49s. Use full-run benchmarks for planning long jobs: roughly 0.5x audio duration on this machine, subject to audio complexity and model settings.
+- The previous CPU-only benchmark took about 14m49s for a 28-minute episode. GPU acceleration is now the default; benchmark the full file on the target machine because speed varies with hardware, audio complexity, and model settings.
 
 ## Future Options
 
