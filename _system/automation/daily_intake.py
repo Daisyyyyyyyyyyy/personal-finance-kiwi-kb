@@ -265,6 +265,7 @@ def process_transcript(note: Path, model: Path, dry_run: bool) -> dict:
             str(note),
             "--model",
             str(model),
+            "--gpu",
             "--write",
         ],
         dry_run,

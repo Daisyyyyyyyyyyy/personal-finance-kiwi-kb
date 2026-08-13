@@ -12,6 +12,7 @@ _system/source_cards/
 _system/logs/
 _system/health/
 _system/archive/
+_system/tmp/
 _system/automation/sources.json
 _system/automation/local_settings.json
 _system/automation/state.json

@@ -27,6 +27,7 @@ FORBIDDEN_PREFIXES = (
     "_system/logs/",
     "_system/navigation/",
     "_system/source_cards/",
+    "_system/tmp/",
     "_system/video_assets/",
 )
 HISTORICAL_PRIVATE_PREFIXES = tuple(
@@ -100,7 +101,9 @@ def audit_history() -> list[str]:
         r"|ghp_[A-Za-z0-9]{20,}"
         r"|AIza[A-Za-z0-9_-]{20,}"
     )
-    for revision in git_output("rev-list", "--all").splitlines():
+    # Audit only commits reachable from the release candidate. Local-only refs
+    # may belong to a separate private vault and are not part of this push.
+    for revision in git_output("rev-list", "HEAD").splitlines():
         metadata = git_output(
             "show",
             "-s",

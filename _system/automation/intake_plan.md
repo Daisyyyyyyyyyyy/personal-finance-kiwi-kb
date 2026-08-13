@@ -103,7 +103,8 @@ Local transcription:
 - Fresh-vault tools: `python3 _system/automation/install_media_tools.py --vault .`
 - Example: `python3 _system/automation/transcribe_media.py _system/inbox/2026-07-02-olga-96-财富小课堂.md --model _system/automation/models/ggml-small.bin --write`
 - This downloads audio into `_system/raw/` and runs local whisper.cpp.
-- Default local transcription uses CPU for stability; pass `--gpu` only after a successful local GPU benchmark.
+- Default local transcription uses the whisper.cpp GPU backend (Metal on supported Apple hardware) with up to 8 CPU assist threads. Use `--cpu` only if the GPU backend is unavailable or unstable.
+- `transcript.md` is always written; pass `--srt` only when timestamped subtitles are needed.
 - Default local transcription writes Simplified Chinese output; use `--script original` only when preserving Whisper's raw script choice matters.
 - Speaker diarization is not enabled by default. Use `--diarize` only for stereo audio with speakers separated by channel, and treat the result as machine-labeled.
 - YouTube download uses yt-dlp from PATH, the legacy bundled binary, or project-local Python packages. Audio conversion uses system `ffmpeg` when available, otherwise project-local `imageio-ffmpeg`; macOS `afconvert` remains a fallback.
